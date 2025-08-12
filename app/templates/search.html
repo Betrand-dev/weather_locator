@@ -28,7 +28,7 @@
             <div
                 style="display: flex; justify-content: center; align-items: center; gap: 20px;">
                 <div>
-                    <a target="_blank" href="#"
+                    <a target="_blank" href="https://github.com/Betrand-dev/weather_locator.git"
                         style="color: var(--primary-color);">Github
                         <i style="text-decoration: underline;">
                             <svg width="16" height="16"
@@ -185,6 +185,7 @@
 
             <!-- Graph section -->
             <div class="graph">
+                <img src="data:image/png;base64,{{ plot_url }}" alt="temperature Plot">
             </div>
 
             <!-- weekly weather -->
@@ -205,6 +206,9 @@
             </div>
 
         </div>
+        <div class="container">
+        <p style="text-align: center; font-weight: 300; font-size: 25px; margin-top: 50px;">betrand-dev</p>
+    </div>
         <script
             src="{{ url_for('static', filename='javascript/script.js') }}"></script>
         <!-- <script src="../static/javascript/script.js"></script> -->

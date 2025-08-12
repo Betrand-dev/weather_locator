@@ -265,7 +265,7 @@
             font-size: 14px;
         }
 
-        .dark-mode .chance-of-rain {
+        [data-theme="dark"] .chance-of-rain {
             color: #aaa;
         }
 
@@ -316,7 +316,7 @@
             color: #666;
         }
 
-        .dark-mode .hour-time {
+        [data-theme="dark"] .hour-time {
             color: #aaa;
         }
 
@@ -351,7 +351,7 @@
             margin-bottom: 5px;
         }
 
-        .dark-mode .condition-label {
+        [data-theme="dark"] .condition-label {
             color: #aaa;
         }
 
@@ -363,16 +363,27 @@
         .graph-daily {
             display: flex;
             justify-content: center;
+            align-item: center;
             gap: 20px;
+            width: 100%;
         }
+        .weekly-forecast
 
         .graph {
             background-color: var(--card-bg);
             border-radius: 15px;
-            padding: 25px;
+            padding: 8px;
             margin-bottom: 30px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 50%;
+            display: flex;
+            justify-content: center;
+            align-item: center;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .graph img{
+        width: 100%;
+        height: auto;
         }
 
         .weekly-forecast {
@@ -380,7 +391,6 @@
             border-radius: 15px;
             padding: 25px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            width: 50%;
         }
 
         .day-row {
@@ -436,6 +446,10 @@
 
             .graph-daily {
                 flex-direction: column-reverse;
+            }
+
+            .current-view {
+                flex-direction: column;
             }
 
             .conditions-grid {

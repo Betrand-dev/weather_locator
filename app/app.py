@@ -2,6 +2,11 @@ from flask import Flask, request , render_template , session , redirect , url_fo
 import requests
 from dotenv import load_dotenv
 import os
+from meteostat import Point, Daily
+from datetime import datetime
+import matplotlib.pyplot as plt
+from io import BytesIO
+import base64
 
 app = Flask(__name__)
 
@@ -59,6 +64,30 @@ def get_weather_by_city(city):
 
     return data , response , days
 
+def create_plot(data):
+    #create plot
+    plt.figure(figsize=(10,5))
+    plt.plot(data.index, data['tavg'], label='Average Temperature')
+    plt.plot(data.index, data['tmin'], label='Minimum Temperature')
+    plt.plot(data.index, data['tmax'], label='Maximum Temperature')
+
+    plt.title('Temperature Trends (January 2025)')
+    plt.xlabel('Date')
+    plt.ylabel('Temperature (°C)')
+    plt.legend()
+    plt.grid(True)
+
+    # save plot to a BytesIO object
+    img = BytesIO()
+    plt.savefig(img,format='png')
+    img.seek(0)
+    plt.close()
+
+    # Ecode plot to base64 for HTML
+    plot_url = base64.b64encode(img.getvalue()).decode('utf8')
+    return plot_url
+
+
 @app.route('/')
 def index():
     return render_template('index.html', weather='')
@@ -88,7 +117,7 @@ def show_weather():
     response = weather_data[1]
     days = weather_data[2]
 
-    return render_template('search.html', weather=data, weather2=response, days=days)
+    return render_template('search.html', weather=data, weather2=response, days=days , plot_url='')
 
 @app.route('/default_location' , methods=['GET' , 'POST'])
 def default_location():
@@ -107,7 +136,7 @@ def search():
         'lang': 'en',
         'units': 'metric'
     }
-    data = requests.request('GEt', url, params=parameters).json()
+    data = requests.request('GET', url, params=parameters).json()
     print(data)
     # for weather api
     base_url = ' http://api.weatherapi.com/v1/forecast.json'
@@ -132,7 +161,15 @@ def search():
     days_data = requests.request('GET', base_url, params=days_parameters).json()
     days = days_data['forecast']['forecastday']
 
-    return render_template('search.html', weather=data, weather2=response, days=days , location=location)
+    # for the graph
+    start = datetime(2025, 1, 1)
+    end = datetime(2025 , 12, 31)
+    vancouver = Point(data["coord"]["lat"] , data["coord"]["lon"])
+    graph = Daily(vancouver, start, end)
+    graph = graph.fetch()
+    plot_url = create_plot(graph)
+
+    return render_template('search.html', weather=data, weather2=response, days=days , location=location , plot_url=plot_url)
 
 @app.route('/search/<string:location>')
 def direct(location):
